@@ -1038,7 +1038,7 @@ class PiperSynth(Synth):
                 except: uc=False
                 L=piper.PiperVoice.load(L,use_cuda=uc)
                 self.lCache[lang]=L
-            with wave.open(fname,"wb") as w: L.synthesize_wav(text,w)
+            w=wave.open(fname,"wb");L.synthesize_wav(text,w)
         return fname
 
 class GeminiSynth(Synth):

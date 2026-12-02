@@ -112,7 +112,7 @@ riscos_only = [
 
 mac_only = [
 'if macsound and __name__=="__main__":',
-'if macsound and "_" in os.environ:',
+'if macsound and checkIn("_",os.environ):',
 "if macsound:","elif macsound:",
 'if hasattr(app,"isBigPrint") and macsound:',
 'elif macsound and got_program("afconvert"):',
@@ -124,7 +124,7 @@ desktop_only = [ # Don't want these on either WinCE or S60:
 "def disable_lid(restore):",
 'if unix and isDirectory("/dev/snd") and got_program("arecord"):',
 "if unix and (';' in cmd or '<' in cmd):",
-'elif wavPlayer=="sox":',
+'elif wavPlayer=="sox" and (soxMp3 or not fileType=="mp3"):',
 'elif wavPlayer=="aplay" and ((not fileType=="mp3") or madplay_path or gotSox):',
 "def simplified_header(fname):",
 "def win2cygwin(path):","elif cygwin:",
@@ -331,4 +331,4 @@ for l in sys.stdin:
   else: print (code0)
 orig = "".join(orig)
 for o in to_omit:
-  if not o in orig: sys.stderr.write("Warning: line not matched: "+o)
+  if not o in orig: sys.stderr.write("Warning: line not matched: "+o+"\n")

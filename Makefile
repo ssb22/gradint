@@ -43,6 +43,7 @@ gradint.py: $(SOURCES) cleanup
 	chmod a-w gradint.py
 	chmod +x gradint.py
 	python2 -c "import gradint" && rm -f gradint.pyc # just to make sure it compiles in Python 2
+	python2.1 -c "import gradint" && rm -f gradint.pyc # and in 2.1 for S60 etc
 	python3 -c "import gradint" && rm -f gradint.pyc # just to make sure it compiles in Python 3 as well
 
 # Do NOT run with "make -j" or other parallelisations - some of these rules have conflicting tempfiles
@@ -106,7 +107,7 @@ gradint.cab: $(Common_Files) gradint.py
 	cp -r $(Common_Files) PocketPC0/gradint
 	cd PocketPC0/gradint && python ../../thindown.py wince < ../../gradint.py > gradint.py && cd ../..
 	# if using partials, must combine them for CAB:
-	for Dir in PocketPC0/gradint/partials/*/*; do if cd $$Dir; then if wc -c *.raw | grep -v total$$ | sed -e 's/^ *//' > audiodata.dat ; then cat *.raw >> audiodata.dat ; rm *.raw; else rm -f audiodata.dat; fi; cd ../../../../..; else true; fi; done
+	for Dir in PocketPC0/gradint/partials/*/*; do if cd $$Dir 2>/dev/null; then if wc -c *.raw | grep -v total$$ | sed -e 's/^ *//' > audiodata.dat ; then cat *.raw >> audiodata.dat ; rm *.raw; else rm -f audiodata.dat; fi; cd ../../../../..; else true; fi; done
 	chmod +w PocketPC0/gradint/gradint.py # saves problems with pocketpc-cab
 	rm -rf PocketPC0/gradint/samples/utils # no point having those on Windows Mobile
 	for N in PocketPC0/gradint/*.txt; do python2 -c "import sys; sys.stdout.write(sys.stdin.read().replace('\r','').replace('\n','\r\n'))" < "$$N" > n && mv n "$$N"; done
