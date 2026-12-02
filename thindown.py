@@ -75,7 +75,7 @@ not_S60_or_android = [ # but may still need on winCE
 "class ESpeakSynth(Synth):","def espeak_volume_ok():",
 'if winCEsound or ((winsound or mingw32) and not os.sep in tmpPrefix and not tmpPrefix.startswith("C:")):',
 'def got_program(prog):', # as no non-winsound/unix
-'if useTK and runInBackground and not (winsound or mingw32) and hasattr(os,"fork") and not "gradint_no_fork" in os.environ:',
+'if useTK and runInBackground and not (winsound or mingw32) and hasattr(os,"fork") and not checkIn("gradint_no_fork",os.environ):',
 'def maybe_warn_mp3():',
 'elif (cygwin or ((winsound or mingw32) and winsound_also)) and os.sep in file:',
 'elif (winsound and not (self.length>10 and wavPlayer)) or winCEsound:',
