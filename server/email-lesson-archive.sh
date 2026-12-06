@@ -22,13 +22,13 @@ while ! test "a$1" == a; do
     elif find "$1" -maxdepth 0 -type l|grep . >/dev/null; then
       # specifying by symlink
       Links=$1
-      U=$(ls -l --color=none "$1"|sed -e 's/.* -> //')
+      U=$(ls -l --color=none "$1"|sed 's/.* -> //')
     else echo "Warning: can't make sense of username $1"; fi
     if ! [ "a$U" == a ]; then
       if [ -e "$U/lastdate" ]; then
         if test "a$Links" == a; then export Shortname=$U; else export Shortname=$Links; fi
         if echo "$PUBLIC_HTML" | grep : >/dev/null; then
-        ssh $PUBLIC_HTML_EXTRA_SSH_OPTIONS "$(echo "$PUBLIC_HTML"|sed -e 's/:.*//')" rm -v "$(echo "$PUBLIC_HTML"|sed -e 's/[^:]*://')/$U-$(cat $U/lastdate).*"
+        ssh $PUBLIC_HTML_EXTRA_SSH_OPTIONS "$(echo "$PUBLIC_HTML"|sed 's/:.*//')" rm -v "$(echo "$PUBLIC_HTML"|sed 's/[^:]*://')/$U-$(cat $U/lastdate).*"
         else rm -v "$PUBLIC_HTML/$U-$(cat "$U/lastdate")".*
         fi
       fi

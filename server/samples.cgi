@@ -25,20 +25,20 @@
 # by making index.html files for those.
 
 if ! test "a$REQUEST_URI" == a; then
-  cd "/home/ssb22/public_html/$(echo "$REQUEST_URI"|sed -e 's/?.*//')"
+  cd "/home/ssb22/public_html/$(echo "$REQUEST_URI"|sed 's/?.*//')"
 fi # else assume the server put us in the right directory, like mathopd does
 
 if echo "$SERVER_SOFTWARE"|grep Apache >/dev/null; then
   echo "Status: 200 OK" # overriding the 403
 fi # (mathopd doesn't need this, and not tested with all mathopd versions)
 
-Filename="$(pwd|sed -e 's,.*/,,').zip"
+Filename="$(pwd|sed 's,.*/,,').zip"
 
-if test "$QUERY_STRING" == zip || test "a$(echo "$REQUEST_URI"|sed -e 's/.*?//')" == azip; then
+if test "$QUERY_STRING" == zip || test "a$(echo "$REQUEST_URI"|sed 's/.*?//')" == azip; then
   echo Content-type: application/zip
   echo "Content-Disposition: attachment; filename=$Filename"
   echo
-  cd .. ; zip -9r - "$(echo "$Filename"|sed -e s/.zip$//)"
+  cd .. ; zip -9r - "$(echo "$Filename"|sed s/.zip$//)"
 else
   echo "Content-type: text/html; charset=utf-8"
   echo

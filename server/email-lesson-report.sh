@@ -18,9 +18,9 @@ if [ -e /dev/shm/.midnight ]; then Midnight=/dev/shm/.midnight; else Midnight=/t
 for P in $(ls --color=none -t -- */progress.txt */podcasts-to-send 2>/dev/null); do
   if test "$P" -nt $Midnight; then Em="*";else unset Em; fi
   if echo "$P" | grep podcasts-to-send$ >/dev/null; then
-    zgrep -H -m 1 . "$P"|grep -v ^user\.|sed -e 's,/.*:,</TD><TD COLSPAN=4>,' -e "s/^/<TR><TD>$Em/" -e "s,$,</TD></TR>,"
+    zgrep -H -m 1 . "$P"|grep -v ^user\.|sed "s,/.*:,</TD><TD COLSPAN=4>,;s/^/<TR><TD>$Em/;s,$,</TD></TR>,"
   else
-    zgrep -H -m 1 lessonsLeft "$P"|grep -v user\.|sed -e 's,/.*#,,' -e "s/^/<TR><TD>$Em/" -e "s, ,</TD><TD>,g" -e "s,$,</TD></TR>," -e "s/=/: /g"
+    zgrep -H -m 1 lessonsLeft "$P"|grep -v user\.|sed "s,/.*#,,;s/^/<TR><TD>$Em/;s, ,</TD><TD>,g;s,$,</TD></TR>,;s/=/: /g"
   fi
 done
 rm $Midnight

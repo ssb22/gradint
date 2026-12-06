@@ -1485,7 +1485,7 @@ if ! [ -e lame*.tar.gz ]; then
   if grep downloads.sourceforge lame.tar.gz 2>/dev/null; then
     Link="$(cat lame.tar.gz|grep downloads.sourceforge|head -1)"
     echo "Got HTML: $Link" >&2
-    Link="$(echo "$Link"|sed -e 's/.*http/http/' -e 's,.*/projects,http://sourceforge.net/projects,' -e 's/".*//')"
+    Link="$(echo "$Link"|sed 's/.*http/http/;s,.*/projects,http://sourceforge.net/projects,;s/".*//')"
     echo "Following link to $Link" >&2
     if ! $Curl "$Link" > lame.tar.gz; then
       rm -f lame.tar.gz; exit 1

@@ -51,7 +51,7 @@ gradint.py: $(SOURCES) cleanup
 
 src/defaults.py: settings.txt advanced.txt Makefile
 	echo "# This is the start of defaults.py - configuration defaults, automatically extracted from default settings.txt and advanced.txt, so user customisations don't have to be complete (helps with upgrades)" > src/defaults.py
-	cat settings.txt advanced.txt|grep -v "^#"|sed -e 's/  *# .*//'|grep '[^ ]' >> src/defaults.py
+	cat settings.txt advanced.txt|grep -v "^#"|sed 's/  *# .*//'|grep '[^ ]' >> src/defaults.py
 
 gradint.exe: $(Common_Files) gradint.py
 	rm -rf windows0 ; cp -r windows windows0
@@ -60,7 +60,7 @@ gradint.exe: $(Common_Files) gradint.py
 	cd windows0 && 7za x ../windowsGUI/gradint.7z -aoa && cd ..
 	cp -r $(Common_Files) windows0/gradint/
 	mv windows0/gradint/samples/utils "windows0/gradint/samples/advanced utilities"
-	for N in hanzi-prompts/*.txt; do python2 -c "open('windows0/gradint/samples/prompts/$$(echo $$N|sed -e s,.*/,,)','w').write('\\xef\\xbb\\xbf'+open('$$N').read())"; done # overwriting the pinyin ones (as will bundle espeak so can translit.)
+	for N in hanzi-prompts/*.txt; do python2 -c "open('windows0/gradint/samples/prompts/$$(echo $$N|sed s,.*/,,)','w').write('\\xef\\xbb\\xbf'+open('$$N').read())"; done # overwriting the pinyin ones (as will bundle espeak so can translit.)
 	zip -0 windows0/gradint/library.zip gradint.py # (important to have no compression)
 	for N in windows0/gradint/*.txt windows0/gradint/*/*.txt windows0/gradint/*/*.txt windows0/*.bat windows0/*/*.bat windows0/7zip.conf; do python2 -c "import sys; sys.stdout.write(sys.stdin.read().replace('\r','').replace('\n','\r\n'))" < "$$N" > n && mv n "$$N"; done
 	# add a utf-8 BOM to start of vocab.txt, to ensure Notepad saves it in utf-8
@@ -107,7 +107,7 @@ gradint.cab: $(Common_Files) gradint.py
 	cp -r $(Common_Files) PocketPC0/gradint
 	cd PocketPC0/gradint && python ../../thindown.py wince < ../../gradint.py > gradint.py && cd ../..
 	# if using partials, must combine them for CAB:
-	for Dir in PocketPC0/gradint/partials/*/*; do if cd $$Dir 2>/dev/null; then if wc -c *.raw | grep -v total$$ | sed -e 's/^ *//' > audiodata.dat ; then cat *.raw >> audiodata.dat ; rm *.raw; else rm -f audiodata.dat; fi; cd ../../../../..; else true; fi; done
+	for Dir in PocketPC0/gradint/partials/*/*; do if cd $$Dir 2>/dev/null; then if wc -c *.raw | grep -v total$$ | sed 's/^ *//' > audiodata.dat ; then cat *.raw >> audiodata.dat ; rm *.raw; else rm -f audiodata.dat; fi; cd ../../../../..; else true; fi; done
 	chmod +w PocketPC0/gradint/gradint.py # saves problems with pocketpc-cab
 	rm -rf PocketPC0/gradint/samples/utils # no point having those on Windows Mobile
 	for N in PocketPC0/gradint/*.txt; do python2 -c "import sys; sys.stdout.write(sys.stdin.read().replace('\r','').replace('\n','\r\n'))" < "$$N" > n && mv n "$$N"; done
@@ -122,8 +122,8 @@ gradint.cab: $(Common_Files) gradint.py
 	# make speak CXX=arm-wince-pe-g++ USE_AUDIO="-DNEED_GETOPT -DNEED_WCHAR_FUNCTIONS -DWINCE" LIB_AUDIO=
 	# python2 -c 'd=open("speak","rb").read().replace("/temp/wcetrace.log","/notexist/tracelog") ; open("speak","wb").write(d)'
 	# then add to PocketPC/espeak.7z in bin/
-	cd PocketPC0 && find . -type f | sort -f | grep -v /mb | grep -v /files.list | sed -e 's,./\(.*\)$$,\1 /\1,' -e 's,/\([^/]*\)/\([^/]*\)$$,/\1,' -e 's, /[^/]*.py$$, /,' -e 's/Program Files/Program~Files/g' > files.list && cd ..
-	cd PocketPC0 && export PATH="/other/downloads/7zip/bin/:$$HOME/bin/p7zip-for-gradint:$$PATH" && ../PocketPC/pocketpc-cab -p "" -a "Gradint $$(head gradint/gradint.py | grep program_name | sed -e 's/.*t v/v/' -e 's/(c).*//')" files.list ../gradint.cab && cd ..
+	cd PocketPC0 && find . -type f | sort -f | grep -v /mb | grep -v /files.list | sed 's,./\(.*\)$$,\1 /\1,;s,/\([^/]*\)/\([^/]*\)$$,/\1,;s, /[^/]*.py$$, /,;s/Program Files/Program~Files/g' > files.list && cd ..
+	cd PocketPC0 && export PATH="/other/downloads/7zip/bin/:$$HOME/bin/p7zip-for-gradint:$$PATH" && ../PocketPC/pocketpc-cab -p "" -a "Gradint $$(head gradint/gradint.py | grep program_name | sed 's/.*t v/v/;s/(c).*//')" files.list ../gradint.cab && cd ..
 	# (need pocketpc-cab and lcab binaries for that to work)
 	[ -e gradint.cab ] # pocketpc-cab can fail silently if we add too many files, so check the output exists
 	rm -rf PocketPC0
@@ -180,10 +180,10 @@ gradint.tbz: $(Mac_Files)
 	cp -r $(Mac_Files) gradint
 	chmod +x gradint/start-gradint.app/sox gradint/start-gradint.app/sox-14.4.2 gradint/start-gradint.app/qtplay
 	mv gradint/samples/utils "gradint/samples/advanced utilities"
-	for N in hanzi-prompts/*.txt; do python2 -c "open('gradint/samples/prompts/$$(echo $$N|sed -e s,.*/,,)','w').write('\\xef\\xbb\\xbf'+open('$$N').read())"; done # overwriting the pinyin ones (as will bundle espeak so can translit.), and NB we *do* need the byte-order-mark on Mac OS 10.6 for TextEdit
+	for N in hanzi-prompts/*.txt; do python2 -c "open('gradint/samples/prompts/$$(echo $$N|sed s,.*/,,)','w').write('\\xef\\xbb\\xbf'+open('$$N').read())"; done # overwriting the pinyin ones (as will bundle espeak so can translit.), and NB we *do* need the byte-order-mark on Mac OS 10.6 for TextEdit
 	cd gradint && python2 -c 'open("v2","w").write("\xef\xbb\xbf"+open("vocab.txt").read())' && mv v2 vocab.txt && cd ..
 	cd gradint && python2 -c 'open("v2","w").write("\xef\xbb\xbf"+open("advanced.txt").read())' && mv v2 advanced.txt && cd ..
-	cd gradint ; mv $(Most_Mac_Files) start-gradint.app/ ; mv start-gradint.app Gradint.app ; cd Gradint.app/Contents/MacOS ; sed -e s/start-gradint/Gradint/g -e s,Gradint.app/Contents,Contents,g < start-gradint > Gradint ; cp Gradint "Gradint 2"; chmod +x Gradint "Gradint 2" ; rm start-gradint ; cd ../../../.. # hide it all inside the app (optional) ("Gradint 2" is for upgrades - see code for details)
+	cd gradint ; mv $(Most_Mac_Files) start-gradint.app/ ; mv start-gradint.app Gradint.app ; cd Gradint.app/Contents/MacOS ; sed 's/start-gradint/Gradint/g;s,Gradint.app/Contents,Contents,g' < start-gradint > Gradint ; cp Gradint "Gradint 2"; chmod +x Gradint "Gradint 2" ; rm start-gradint ; cd ../../../.. # hide it all inside the app (optional) ("Gradint 2" is for upgrades - see code for details)
 	# tar -c gradint/ | bzip2 -9 > gradint.tbz
 	# use this alternative version if hiding all inside the app:
 	cd gradint ; tar -c Gradint.app | bzip2 -9 > ../gradint.tbz; cd ..
@@ -199,7 +199,7 @@ gradint-installer.command: gradint.tbz
 gradint.dmg: gradint-installer.command
 	if [ -d /Volumes/Gradint ]; then diskutil eject /Volumes/Gradint; fi
 	if [ -e gradint.dmg ]; then rm gradint.dmg; fi
-	hdiutil create -megabytes $$[$$(du -h gradint-installer.command | sed -e 's/\..*//')+1] -fs HFS+ -volname Gradint gradint
+	hdiutil create -megabytes $$[$$(du -h gradint-installer.command | sed 's/\..*//')+1] -fs HFS+ -volname Gradint gradint
 	open gradint.dmg
 	while ! cp gradint-installer.command /Volumes/Gradint/; do echo Retrying ; sleep 1 ; done # 'open' might delay
 	chmod +x /Volumes/Gradint/gradint-installer.command
@@ -219,19 +219,19 @@ servertools.bgz: server
 gradint.zip: $(Riscos_Files) riscos.zip
 	mkdir \!gradint
 	cp -r $(Riscos_Files) \!gradint
-	cd \!gradint && for F in samples/README.txt samples/prompts/README.txt vocab.txt advanced.txt; do sed -e 's,\.wav,/wav,g' -e 's,\.mp3,/mp3,g' -e 's,\.txt,/txt,g' -e 's,\.py\.,/py.,g' -e 's,\.py$$,/py,g' -e 's,TRANS\.TBL,TRANS/TBL,g' -e 's,samples/utils/,samples.utils.,g' -e 's,samples/,samples.,g' < $$F > n && mv n $$F ; done && cd .. # TODO: even in the suggested bash command lines?  and what of .cdr .au (but be cautious about 'overzealous' search/replace)
+	cd \!gradint && for F in samples/README.txt samples/prompts/README.txt vocab.txt advanced.txt; do sed 's,\.wav,/wav,g;s,\.mp3,/mp3,g;s,\.txt,/txt,g;s,\.py\.,/py.,g;s,\.py$$,/py,g;s,TRANS\.TBL,TRANS/TBL,g;s,samples/utils/,samples.utils.,g;s,samples/,samples.,g' < $$F > n && mv n $$F ; done && cd .. # TODO: even in the suggested bash command lines?  and what of .cdr .au (but be cautious about 'overzealous' search/replace)
 	cp riscos.zip gradint.zip # the existing zip file has the right RISC OS filetype for the Obey file (difficult to do on non-RISCOS systems)
 	zip -9 -r gradint.zip \!gradint/* # update with gradint sources
 	rm -rf \!gradint
 
 publish: $(All_Versions) gradint.py
 	scp -C gradint.py srcf:gradint/
-	sed '/env python$$/env python3' < server/gradint.cgi | ssh srcf 'cat > public_html/gradint.cgi' # srcf didn't install python-is-python3 after Ubuntu 24.04 update
+	sed 's/env python$$/env python3/' < server/gradint.cgi | ssh srcf 'cat > public_html/gradint.cgi' # srcf didn't install python-is-python3 after Ubuntu 24.04 update
 	mv $(All_Versions) ~/homepage/public/gradint/
 	cp vocab.txt advanced.txt ~/homepage/public/gradint/
 	cp samples/README.txt ~/homepage/public/gradint/samples-readme.txt
 	cp samples/prompts/README.txt ~/homepage/public/gradint/prompts-readme.txt
-	grep ^program_name < src/top.py|head -1|sed -e 's/.*radint v/v/' -e 's/ .*/./' > ~/homepage/public/gradint/latest-version.txt
+	grep ^program_name < src/top.py|head -1|sed 's/.*radint v/v/;s/ .*/./' > ~/homepage/public/gradint/latest-version.txt
 	make clean
 	make -C ~/homepage
 
@@ -262,7 +262,7 @@ CD: $(Mac_Files) gradint.zip
 	cd CD/gradint && python2 -c 'open("v2","w").write("\xef\xbb\xbf"+open("vocab.txt").read())' && mv v2 vocab.txt && cd ../..
 	cd CD/gradint && python2 -c 'open("v2","w").write("\xef\xbb\xbf"+open("advanced.txt").read())' && mv v2 advanced.txt && cd ../..
 	echo "<html><body><h1>Gradint Live CD" > CD/Read_Me.html
-	grep ^program_name < src/top.py|head -1|sed -e 's/.*radint v/v/' -e 's/ .*/./' >> CD/Read_Me.html
+	grep ^program_name < src/top.py|head -1|sed 's/.*radint v/v/;s/ .*/./' >> CD/Read_Me.html
 	echo "</h1><h2>In the 'gradint' folder on this CD:</h2><ul><li>Recorded words are in <tt>samples</tt> folder<li>Synthesized words are in <tt>vocab.txt</tt> (and take priority over recorded words)<li>Run the program by choosing 'Windows-version', 'MacOS-version', 'Linux-version' or 'RiscOS-version' as appropriate<li>Don't worry about the many other files (they are supporting components)<li>Run it once per day if possible<li>You can change <tt>settings.txt</tt> and <tt>advanced.txt</tt> (e.g. set it to output to disk for listening later, or change the length of lesson), and you can manage the recorded and synthesized words, but you need to copy the 'gradint' folder to your hard disk (or use the 'setup' .bat file in Windows) before making changes, otherwise you can only run it the way it's set up at the moment because CDs are read-only.</ul></body></html>" >> CD/Read_Me.html
 	chmod -R +x CD # needed if you're going to copy it using Cygwin
 	echo;echo;echo "Made CD directory.  Can add gradint/samples, gradint/vocab.txt, gradint/espeak for Windows, gradint/espeak-.. for OSX, sox Win/Mac binaries, oggenc or whatever for Windows, etc."

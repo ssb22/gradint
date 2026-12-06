@@ -27,7 +27,7 @@ mkdir -p "$PREFIX/share/gradint"
 mv gradint.py "$PREFIX/share/gradint/"
 cd samples/utils
 for F in *.py *.sh; do
-  DestFile="$PREFIX/bin/gradint-$(echo $F|sed -e 's/\..*//')"
+  DestFile="$PREFIX/bin/gradint-$(echo $F|sed 's/\..*//')"
   mv "$F" "$DestFile"
   chmod +x "$DestFile"
 done

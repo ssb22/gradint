@@ -10,9 +10,9 @@ export VERSIONER_PYTHON_PREFER_32_BIT=1 # for Tk patch to work in 10.6
 export TK_SILENCE_DEPRECATION=1 # 11.4
 if [ -e /usr/lib/libtk.dylib ] || [ -e /usr/lib/tkConfig.sh ] || [ -e /usr/local/lib/tkConfig.sh ] || [ -e /usr/bin/tkcon ]; then
 # run using only the Tk windows:
-cd "$(echo $0 | sed -e 's|start-gradint.app/Contents/MacOS/start-gradint.*$||')"
+cd "$(echo $0 | sed 's|start-gradint.app/Contents/MacOS/start-gradint.*$||')"
 exec pythonw gradint.py
 else
 # run in Terminal:
-open -a Terminal.app "$(echo $0 | sed -e 's|start-gradint.app/Contents/MacOS/start-gradint.*$|gradint.py|')"
+open -a Terminal.app "$(echo $0 | sed 's|start-gradint.app/Contents/MacOS/start-gradint.*$|gradint.py|')"
 fi
